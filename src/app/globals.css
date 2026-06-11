@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/*
+ * Study Forge design tokens — "annotated notebook" aesthetic.
+ * Warm paper background, deep ink-navy primary, terracotta accent,
+ * serif display (Fraunces) + humanist sans body (Source Sans 3).
+ */
+
+@theme {
+  /* Paper surfaces */
+  --color-paper: #faf8f3;
+  --color-paper-soft: #f4efe5;
+  --color-paper-deep: #eae3d3;
+  --color-line: #e4ddcc;
+
+  /* Ink navy scale */
+  --color-ink-50: #f2f5fa;
+  --color-ink-100: #e5eaf4;
+  --color-ink-200: #d0d8e9;
+  --color-ink-300: #aebad6;
+  --color-ink-400: #8595bf;
+  --color-ink-500: #6076ab;
+  --color-ink-600: #48609a;
+  --color-ink-700: #374c7c;
+  --color-ink-800: #29395f;
+  --color-ink-900: #1e2a4a;
+  --color-ink-950: #131c33;
+
+  /* Terracotta accent — used sparingly */
+  --color-accent-50: #fbf0e7;
+  --color-accent-100: #f7e2d3;
+  --color-accent-200: #efc6ac;
+  --color-accent-400: #d97f50;
+  --color-accent-500: #c9622f;
+  --color-accent-600: #b35325;
+  --color-accent-700: #97431f;
+
+  /* The thin red margin rule of a notebook page */
+  --color-rule: #d96c55;
+
+  /* Animations */
+  --animate-blink: blink 1.4s ease-in-out infinite both;
+
+  @keyframes blink {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman",
+    serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: var(--color-accent-100);
+  color: var(--color-ink-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
+
+/* ---------- Utilities ---------- */
+
+/* A warm card that sits on the paper background like a tipped-in page. */
+@utility paper-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  box-shadow:
+    0 1px 2px rgb(30 42 74 / 0.04),
+    0 6px 16px -8px rgb(30 42 74 / 0.08);
+}
+
+/* Faint horizontal ruling, like a notebook page. 28px line pitch. */
+@utility ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgb(30 42 74 / 0.08) 27px,
+    rgb(30 42 74 / 0.08) 28px
+  );
+}
+
+/* Hide the default disclosure triangle on <summary>. */
+@utility summary-plain {
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ---------- KaTeX ---------- */
+
+.katex {
+  font-size: 1.05em;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0.125rem;
+  margin: 0.75rem 0;
+}
+
+.katex-display > .katex {
+  white-space: normal;
+}
+
+/* ---------- Markdown prose helpers ---------- */
+
+/* Code inside a styled <pre> should not double-up the inline-code chrome. */
+.md-prose pre code {
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  border-radius: 0;
+}
+
+.md-prose > :first-child {
+  margin-top: 0;
+}
+
+.md-prose > :last-child {
+  margin-bottom: 0;
+}

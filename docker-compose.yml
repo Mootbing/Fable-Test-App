@@ -1,0 +1,51 @@
+name: study-forge
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: studyforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d studyforge"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  inngest:
+    image: inngest/inngest:latest
+    command: "inngest dev -u http://app:3001/api/inngest --no-discovery"
+    ports:
+      - "8288:8288"
+
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/studyforge
+      # Browser-facing origin AND the base for locally stored blob URLs.
+      # Inside the container the app listens on 3001 too, so server-side
+      # fetches of these URLs resolve to itself.
+      AUTH_URL: http://localhost:3001
+      AUTH_SECRET: ${AUTH_SECRET:?set AUTH_SECRET in your shell or a .env file next to docker-compose.yml}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
+      INNGEST_DEV: "1"
+      INNGEST_BASE_URL: http://inngest:8288
+    volumes:
+      - localblobs:/app/.local-blobs
+    depends_on:
+      db:
+        condition: service_healthy
+      inngest:
+        condition: service_started
+
+volumes:
+  pgdata:
+  localblobs:
